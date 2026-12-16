@@ -41,6 +41,26 @@ def salvar_dados(precos, retorno):
     #Parquet -> um tipo de arquivo binario parecido com CSV que guarda etiquetas para cada tipo de elemento, podendo ser transfomrado em um DataFrame
 
 
+def validar_dados(precos, retorno):
+    """Verifica integridade da base: NaNs, preços não positivos e lacunas de datas."""
+    nans_precos = int(precos.isna().sum().sum())
+    nans_retornos = int(retorno.isna().sum().sum())
+    precos_invalidos = int((precos <= 0).sum().sum())
+    lacunas = precos.index.to_series().diff().dt.days
+    maiores_lacunas = lacunas[lacunas > 5]
+
+    if nans_precos > 0 or nans_retornos > 0:
+        raise ValueError(f"Encontrados NaNs na base (preços={nans_precos}, retornos={nans_retornos}).")
+    if precos_invalidos > 0:
+        raise ValueError(f"Encontrados {precos_invalidos} preços <= 0.")
+
+    print(
+        f"Validação OK: {precos.shape[0]} pregões ({precos.index.min().date()} a "
+        f"{precos.index.max().date()}), {precos.shape[1]} ativos, 0 NaNs, "
+        f"{len(maiores_lacunas)} lacuna(s) > 5 dias corridos."
+    )
+
+
 
 if __name__ == "__main__":
     precos = baixar_precos(TICKERS, INICIO, FIM)
@@ -54,7 +74,7 @@ if __name__ == "__main__":
     print(precos.shape) #Devolve uma tupla de dois elementos, sendo a quantidade de linahas e colunas, respectivamente
 
     retorno = calcular_retornos(precos)
-    
+    validar_dados(precos, retorno)
     salvar_dados(precos, retorno)
     
     print(retorno.head())

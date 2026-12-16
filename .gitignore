@@ -219,5 +219,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Dados baixados (recriados rodando src/data.py)
-data/
+# Dados baixados (versionar apenas os parquets finais da base)
+data/*
+!data/precos.parquet
+!data/retornos.parquet

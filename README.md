@@ -15,7 +15,7 @@ Prever diariamente o risco de perdas do Ibovespa e de ações da B3 com modelos 
 ## Escopo
 
 - **Ativos:** Ibovespa e cerca de 10 ações líquidas da B3 
-- **Período:** dados diários de 2010 até a data de corte *(a definir)*
+- **Período:** dados diários de `04/01/2010` a `30/10/2026` (4.173 pregões; 4.172 log-retornos diários)
 - **Modelos de variância:** GARCH(1,1), GJR-GARCH e EGARCH
 - **Distribuições dos erros:** normal, t de Student e t assimétrica
 - **Média condicional:** constante ou AR(1), escolhida por AIC/BIC
@@ -37,14 +37,23 @@ Prever diariamente o risco de perdas do Ibovespa e de ações da B3 com modelos 
 |PETR4 | Petróleo |Choques políticos e do petróleo |
 | VALE3 | Mineração | Commodities e China  |
 | ITUB4 | Banco privado | Maior banco, vol. baixa  |
-| BBDC4 | Banco privado | Par de comparação com o Itaú  |
-| BBAS3 | Banco estatal | Risco político  |
-|  WEGE3|  Bens de capital| Crescimento estável, defensiva   |
-| LREN3 | Varejo | Consumos domésticos, Covid  |
-| AXIA3 | Energia e Elétrica | Privatização em 2022, saltos  |
-| GGBR4 | Siderurgia | Cíclica, aço e açúcar  |
-| EMBR3 | Aeronáutica | Exportadora, quedas em 2020  |
+| BBDC3 | Banco privado | Par de comparação com o Itaú |
+| BBAS3 | Banco estatal | Risco político |
+| WEGE3 | Bens de capital | Crescimento estável, defensiva |
+| LREN3 | Varejo | Consumos domésticos, Covid |
+| AXIA3 | Energia e Elétrica | Privatização em 2022 (antiga ELET3), saltos |
+| GGBR4 | Siderurgia | Cíclica, aço e açúcar |
+| EMBJ3 | Aeronáutica | Exportadora (antiga EMBR3), quedas em 2020 |
 
+
+## Tratamento dos dados
+
+A coleta e o pré-processamento ficam em `src/data.py` e geram `data/precos.parquet` e `data/retornos.parquet`:
+
+1. **Coleta:** download dos preços de fechamento ajustados (`auto_adjust=True`) via `yfinance` entre `2010-01-01` e `2026-10-31` para o `^BVSP` e as 10 ações da B3.
+2. **Limpeza de feriados:** remoção dos dias em que `^BVSP` está ausente (`NaN`), evitando datas espelhadas de outros mercados.
+3. **Log-retornos:** cálculo de $r_t = \ln(P_t) - \ln(P_{t-1})$, descartando a primeira linha (`2010-01-04`).
+4. **Validação:** conferência de ausência de `NaN`s, preços $\le 0$, lacunas de calendário e saltos extremos em todos os 11 ativos (detalhes e ocorrências documentados em `reports/NOTAS_DADOS.md`).
 
 ## Estrutura do repositório
 
